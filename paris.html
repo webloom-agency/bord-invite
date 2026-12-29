@@ -134,19 +134,12 @@
 
     <h2>Ton retour</h2>
     <p class="muted">Un bug, un écran confus, une idée : tout aide. On lit chaque message.</p>
-    <form action="https://formsubmit.co/francoisdragon@gmail.com" method="POST">
-      <input type="hidden" name="_subject" value="BORD — retour testeur Paris" />
-      <input type="hidden" name="_template" value="table" />
-      <input type="hidden" name="_captcha" value="false" />
-      <input type="hidden" name="_cc" value="francois@webloom.fr" />
-      <input type="hidden" name="_next" value="https://webloom-agency.github.io/bord-invite/merci.html" />
-      <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" />
-
+    <form id="feedback">
       <label>E-mail
-        <input type="email" name="email" required autocomplete="email" />
+        <input id="email" type="email" name="email" required autocomplete="email" />
       </label>
       <label>Tu es sur
-        <select name="plateforme" required>
+        <select id="plateforme" name="plateforme" required>
           <option value="">Choisir</option>
           <option>iPhone</option>
           <option>Android</option>
@@ -154,7 +147,7 @@
         </select>
       </label>
       <label>Tu as testé avec combien d’amis ?
-        <select name="amis" required>
+        <select id="amis" name="amis" required>
           <option value="">Choisir</option>
           <option>Seul·e</option>
           <option>1 ami</option>
@@ -163,11 +156,31 @@
         </select>
       </label>
       <label>Ton retour
-        <textarea name="retour" required maxlength="2000" placeholder="Ce qui a marché, ce qui a bloqué, ce que tu ferais autrement."></textarea>
+        <textarea id="retour" name="retour" required maxlength="2000" placeholder="Ce qui a marché, ce qui a bloqué, ce que tu ferais autrement."></textarea>
       </label>
       <button type="submit">Envoyer mon retour</button>
     </form>
-    <p class="muted">En envoyant, tu acceptes que ton e-mail et ton message soient utilisés uniquement pour améliorer BORD. Détail dans la <a href="./privacy.html">politique de confidentialité</a>.</p>
+    <p class="muted">Le bouton ouvre ton e-mail, déjà rempli, vers <a href="mailto:francoisdragon@gmail.com">francoisdragon@gmail.com</a>. En envoyant, tu acceptes que ton e-mail et ton message soient utilisés uniquement pour améliorer BORD. Détail dans la <a href="./privacy.html">politique de confidentialité</a>.</p>
+    <script>
+      document.getElementById('feedback').addEventListener('submit', function (event) {
+        event.preventDefault();
+        var email = document.getElementById('email').value.trim();
+        var plateforme = document.getElementById('plateforme').value;
+        var amis = document.getElementById('amis').value;
+        var retour = document.getElementById('retour').value.trim();
+        var body = [
+          'E-mail : ' + email,
+          'Plateforme : ' + plateforme,
+          'Amis : ' + amis,
+          '',
+          retour
+        ].join('\n');
+        window.location.href = 'mailto:francoisdragon@gmail.com'
+          + '?cc=' + encodeURIComponent('francois@webloom.fr')
+          + '&subject=' + encodeURIComponent('BORD — retour testeur Paris')
+          + '&body=' + encodeURIComponent(body);
+      });
+    </script>
 
     <footer>
       <a href="./">BORD</a>
