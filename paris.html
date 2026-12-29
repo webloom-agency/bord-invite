@@ -108,7 +108,10 @@
       padding: 0.95rem 1rem;
       cursor: pointer;
     }
+    button:disabled { opacity: 0.65; cursor: wait; }
     .hp { position: absolute; left: -9999px; }
+    .status { min-height: 1.3rem; margin: 0; }
+    .status.error { color: #FF8A8A; }
     footer { margin-top: 2.5rem; font-size: 0.9rem; }
   </style>
 </head>
@@ -135,6 +138,11 @@
     <h2>Ton retour</h2>
     <p class="muted">Un bug, un écran confus, une idée : tout aide. On lit chaque message.</p>
     <form id="feedback">
+      <input type="hidden" name="access_key" value="f364de56-1c40-4570-b2dd-062c26227825" />
+      <input type="hidden" name="subject" value="BORD — retour testeur Paris" />
+      <input type="hidden" name="from_name" value="BORD" />
+      <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" />
+
       <label>E-mail
         <input id="email" type="email" name="email" required autocomplete="email" />
       </label>
@@ -158,27 +166,37 @@
       <label>Ton retour
         <textarea id="retour" name="retour" required maxlength="2000" placeholder="Ce qui a marché, ce qui a bloqué, ce que tu ferais autrement."></textarea>
       </label>
-      <button type="submit">Envoyer mon retour</button>
+      <button id="submit" type="submit">Envoyer mon retour</button>
+      <p id="status" class="status" role="status"></p>
     </form>
-    <p class="muted">Le bouton ouvre ton e-mail, déjà rempli, vers <a href="mailto:francoisdragon@gmail.com">francoisdragon@gmail.com</a>. En envoyant, tu acceptes que ton e-mail et ton message soient utilisés uniquement pour améliorer BORD. Détail dans la <a href="./privacy.html">politique de confidentialité</a>.</p>
+    <p class="muted">En envoyant, tu acceptes que ton e-mail et ton message soient utilisés uniquement pour améliorer BORD. Détail dans la <a href="./privacy.html">politique de confidentialité</a>.</p>
     <script>
-      document.getElementById('feedback').addEventListener('submit', function (event) {
+      document.getElementById('feedback').addEventListener('submit', async function (event) {
         event.preventDefault();
-        var email = document.getElementById('email').value.trim();
-        var plateforme = document.getElementById('plateforme').value;
-        var amis = document.getElementById('amis').value;
-        var retour = document.getElementById('retour').value.trim();
-        var body = [
-          'E-mail : ' + email,
-          'Plateforme : ' + plateforme,
-          'Amis : ' + amis,
-          '',
-          retour
-        ].join('\n');
-        window.location.href = 'mailto:francoisdragon@gmail.com'
-          + '?cc=' + encodeURIComponent('francois@webloom.fr')
-          + '&subject=' + encodeURIComponent('BORD — retour testeur Paris')
-          + '&body=' + encodeURIComponent(body);
+        var form = event.currentTarget;
+        var button = document.getElementById('submit');
+        var status = document.getElementById('status');
+        var payload = Object.fromEntries(new FormData(form).entries());
+        payload.botcheck = form.botcheck.checked;
+        button.disabled = true;
+        status.className = 'status';
+        status.textContent = 'Envoi en cours…';
+        try {
+          var response = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          var data = await response.json();
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || 'send_failed');
+          }
+          window.location.href = './merci.html';
+        } catch (error) {
+          status.className = 'status error';
+          status.textContent = 'L’envoi a échoué. Réessaie, ou écris à francoisdragon@gmail.com.';
+          button.disabled = false;
+        }
       });
     </script>
 
